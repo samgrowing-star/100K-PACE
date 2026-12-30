@@ -1,3 +1,4 @@
+import { defaultKit, badgeURL } from './bikes.js'
 import * as T from 'three'
 import { bb, S } from './gear.js'
 const { PI, sin, cos } = Math
@@ -20,13 +21,27 @@ function source() {
     poses = read(Int16Array, frames * count * 3)
   return (clip = { count, frames, faces, bind, pivots, poses })
 }
-function suit() {
+function suit(kit) {
+  const patches = ['back', 'thigh', 'sock']
+  const maps = patches.map((k) =>
+    kit.stickers[k] ? new T.TextureLoader().load(badgeURL(kit.stickers[k])) : null,
+  )
+  maps.forEach((m) => {
+    if (m) m.colorSpace = T.SRGBColorSpace
+  })
   const logo = new T.TextureLoader().load(KIT)
   logo.anisotropy = 8
   const mat = new T.MeshStandardMaterial({ roughness: 0.75, metalness: 0, side: T.DoubleSide })
   mat.userData.logo = logo
+  mat.userData.patches = maps.filter(Boolean)
   mat.onBeforeCompile = (shader) => {
     shader.uniforms.emblem = { value: logo }
+    shader.uniforms.fabricColor = { value: new T.Color(kit.jersey) }
+    shader.uniforms.trimColor = { value: new T.Color(kit.trim) }
+    for (let i = 0; i < 3; i++) {
+      shader.uniforms['patch' + i] = { value: maps[i] }
+      shader.uniforms['sz' + i] = { value: kit.stickers[patches[i]]?.size || 0 }
+    }
     shader.vertexShader =
       'attribute vec3 undeformed, region; varying vec3 rest, area;\n' +
       shader.vertexShader.replace(
@@ -34,7 +49,7 @@ function suit() {
         '#include <begin_vertex>\nrest=undeformed; area=region;',
       )
     shader.fragmentShader =
-      'uniform sampler2D emblem; varying vec3 rest,area;\n' +
+      'uniform vec3 fabricColor,trimColor;uniform sampler2D emblem,patch0,patch1,patch2;uniform float sz0,sz1,sz2; varying vec3 rest,area;\n' +
       shader.fragmentShader
         .replace(
           '#include <color_fragment>',
@@ -42,7 +57,7 @@ function suit() {
  #include <color_fragment>
  float x=abs(rest.x), y=rest.y, z=rest.z;
  float arm=area.x,glove=area.y, sleeve=area.z;
- vec3 ink=vec3(.004,.008,.019), navy=vec3(.0035,.037,.135), aqua=vec3(.069,.81,.634),rose=vec3(.92,.479,.557),ice=vec3(.922,.961,1.);
+ vec3 ink=vec3(.004,.008,.019), navy=fabricColor, aqua=trimColor,rose=vec3(.92,.479,.557),ice=vec3(.922,.961,1.);
  float m=0.;
  vec2 fb=vec2(rest.x/.243+.5,(y-.521)/.081+.5);
  vec2 th=vec2(-sign(rest.x)*(z+.028)/.10+.5,(y+.098)/.033+.5);
@@ -123,6 +138,18 @@ function suit() {
  }else if(!armPart&&y<hem&&y>-.206)c*=.97+.07*fiber;
  if(y<-.554&&y>-.72)c*=.955+.04*cos(438.*rest.x+rest.z*264.);
  if(y>.715)c*=1.-.55*smoothstep(.765,.86,y);
+ if(sz0>0. && upper && !armPart && z>-.012){
+    vec2 uv=vec2(rest.x,(y-.412)*.88)/(.085*sz0)+.5;
+    if(all(lessThan(abs(uv-.5),vec2(.5)))){vec4 a=texture2D(patch0,uv);c=mix(c,a.rgb,a.a);}
+ }
+ if(sz1>0. && !armPart && x>.167 && y<hem && y>-.2){
+    vec2 uv=vec2(-sign(rest.x)*(z+.03),y+.022)/(.086*sz1)+.5;
+    if(all(lessThan(abs(uv-.5),vec2(.5)))){vec4 a=texture2D(patch1,uv);c=mix(c,a.rgb,a.a);}
+ }
+ if(sz2>0. && y<-.575&&y>-.71&&x>.13){
+    vec2 uv=vec2(-sign(rest.x)*(z+.014),y+.635)/(.059*sz2)+.5;
+    if(all(lessThan(abs(uv-.5),vec2(.5)))){vec4 a=texture2D(patch2,uv);c=mix(c,a.rgb,a.a);}
+ }
  diffuseColor.rgb=c;
  `,
         )
@@ -143,8 +170,8 @@ function surface(parent, mesh, mat, rows, cols, fn) {
   o.material.side = T.DoubleSide
   return o
 }
-function shell(head, { mesh, tube, joint }) {
-  const white = new T.MeshStandardMaterial({ color: 0xf3f5f6, roughness: 0.29, metalness: 0.13 })
+function shell(head, { mesh, tube, joint, kit }) {
+  const white = new T.MeshStandardMaterial({ color: kit.helmet, roughness: 0.29, metalness: 0.13 })
   const ink = 0x0b1320
   // Aero helmet, with fore-aft vents cut between raised composite ribs.
   const cap = (f, t, r = 0) => {
@@ -173,6 +200,23 @@ function shell(head, { mesh, tube, joint }) {
       const f = a + (b - a) * (0.5 + (u - 0.5) * (1 - gap))
       return cap(f, v, 0.003 + 0.009 * Math.pow(sin(PI * u), 0.38) * sin(PI * v))
     })
+  }
+  if (kit.stickers.helmet) {
+    const badge = kit.stickers.helmet
+    const map = new T.TextureLoader().load(badgeURL(badge))
+    map.colorSpace = T.SRGBColorSpace
+    const material = new T.MeshBasicMaterial({ map, transparent: true, depthWrite: false })
+    for (const side of [-1, 1]) {
+      const decal = surface(head, mesh, material, 12, 12, (u, v) => {
+        const [x, y, z] = cap(
+          side * (0.527 + (v - 0.5) * 0.335 * badge.size),
+          0.535 - side * (u - 0.5) * 0.144 * badge.size,
+          0.013,
+        )
+        return [x + 0.004 * side, y, z]
+      })
+      decal.castShadow = false
+    }
   }
   function piClamp(x) {
     return Math.min(1, Math.max(0, x))
@@ -205,7 +249,7 @@ function shell(head, { mesh, tube, joint }) {
   }
   tube([-0.036, -0.062, -0.072], [0.036, -0.062, -0.072], 0.005, ink, head)
   const shade = new T.MeshStandardMaterial({
-    color: 0x0687a4,
+    color: kit.lens,
     roughness: 0.14,
     metalness: 0.21,
     vertexColors: true,
@@ -227,8 +271,8 @@ function shell(head, { mesh, tube, joint }) {
   visor.geometry.setAttribute('color', new T.Float32BufferAttribute(colors, 3))
   surface(head, mesh, ink, 2, 40, (u, v) => lens(u, -0.12 + v * 0.15))
 }
-function shoe(group, s, { mesh, joint, tube }) {
-  const white = new T.MeshStandardMaterial({ color: 0xe9eff4, roughness: 0.44 })
+function shoe(group, s, { mesh, joint, tube, kit }) {
+  const white = new T.MeshStandardMaterial({ color: kit.shoe, roughness: 0.44 })
   const ink = 0x0f1721
   const sections = [
     [-0.087, 0.0, 0.045, 0.043],
@@ -271,6 +315,7 @@ function shoe(group, s, { mesh, joint, tube }) {
   joint(group, ink, 0, 0.004, 0, 0.04, 0.009, 0.039)
 }
 export function roadCyclist(api) {
+  api.kit ??= defaultKit()
   const { rider, mesh, grp, tube, span } = api
   const { count, frames, bind, poses, faces, pivots } = source()
   const geom = new T.BufferGeometry()
@@ -283,7 +328,7 @@ export function roadCyclist(api) {
     new T.BufferAttribute(new Float32Array(count * 3), 3).setUsage(T.DynamicDrawUsage),
   )
   geom.boundingSphere = new T.Sphere(point(0, 0.92, 0), 1.18)
-  const body = mesh(rider, geom, suit())
+  const body = mesh(rider, geom, suit(api.kit))
   body.name = 'athlete'
   const head = grp(rider)
   head.rotation.x = (-13 * PI) / 180

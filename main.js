@@ -1,3 +1,7 @@
+import { soundtrack, places, mixDefaults } from './soundscape.js'
+import { garage } from './garage.js'
+import { bikeName, defaultKit } from './bikes.js'
+import { planner, newFuel, advance, resolve, fuelHUD, fuelReport } from './fuel.js'
 import { TrainerData, names as profiles } from './trainer.js'
 import * as R from './rideMath'
 import * as E from './engine'
@@ -54,6 +58,142 @@ try {
 } catch {
   toast('无法读取本地记录')
 }
+let mix, previewMix
+db.mix = { ...mixDefaults, ...db.mix }
+function stopScore() {
+  mix?.dispose()
+  mix = null
+  $('#onAir')?.remove()
+}
+function stopAudition() {
+  previewMix?.dispose()
+  previewMix = null
+}
+function startScore(route) {
+  try {
+    audio ??= new AudioContext()
+    audio.resume().catch(() => {})
+    return soundtrack(audio, route, db.mix, () => toast('部分声音未能载入，骑行可继续'))
+  } catch {
+    toast('音频不可用，骑行可继续')
+  }
+}
+function soundPanel() {
+  if ($('#onAir')) {
+    $('#onAir').remove()
+    return
+  }
+  const route = ride?.route ?? selection.route,
+    [name, style, atmos] = places[route]
+  if (ride) main.insertAdjacentHTML('beforeend', '<section id="onAir"></section>')
+  else popup('mix', '骑行声场', '<section id="audition"></section>')
+  const el = $(ride ? '#onAir' : '#audition')
+  const prefs = db.mix
+  const music = () => mix || previewMix
+  function draw() {
+    const label = music()?.title || '试听'
+    el.innerHTML =
+      (ride
+        ? '<div class="row"><b>骑行声场</b>' + btn('soundpanel', icon('x'), 'ico', '收起') + '</div>'
+        : '') +
+      '<div class="nowPlaying"><div class="bars">' +
+      [11, 22, 34, 19, 28, 41, 22, 14, 29, 18, 32, 23, 14, 8]
+        .map((h) => '<i style="height:' + h + 'px"></i>')
+        .join('') +
+      '</div><b>' +
+      name +
+      '</b><span>' +
+      style +
+      '</span><small>' +
+      atmos +
+      '</small></div>' +
+      '<div class="soundBtns">' +
+      ['智能轮播', '路线主题']
+        .map(
+          (v, i) =>
+            '<button data-mode="' +
+            i +
+            '" class="' +
+            (prefs.mode === i ? 'selected' : '') +
+            '">' +
+            v +
+            '</button>',
+        )
+        .join('') +
+      '</div>' +
+      [
+        ['music', '配乐'],
+        ['ambient', '环境声'],
+        ['road', '风声与胎噪'],
+      ]
+        .map(
+          ([key, v]) =>
+            '<label><b>' +
+            v +
+            '</b><input type="range" min="0" max="100" data-mix="' +
+            key +
+            '" value="' +
+            prefs[key] +
+            '"><output>' +
+            prefs[key] +
+            '%</output></label>',
+        )
+        .join('') +
+      '<div class="soundBtns bottomMix"><button data-cmd="listen">' +
+      icon(previewMix ? 'square' : 'player-play') +
+      '<span id="playing">' +
+      label +
+      '</span></button><button data-cmd="next">' +
+      icon('player-track-next') +
+      '切歌</button><button data-cmd="mute">' +
+      icon(prefs.mute ? 'volume-off' : 'volume') +
+      (prefs.mute ? '恢复' : '静音') +
+      '</button></div>' +
+      '<p>' +
+      (prefs.mode === 0 ? '随强度选曲，曲间保留环境声。' : '反复播放当前路线主题。') +
+      '静音保留训练与补给提示。' +
+      (ride ? ' M 键切换静音。' : '') +
+      '</p>' +
+      (ride ? '' : btn('close', '完成', 'primary wide'))
+    if (ride) el.querySelector('[data-cmd="listen"]').disabled = true
+  }
+  function audition() {
+    if (ride) return
+    previewMix = startScore(route)
+    previewMix?.update(29, 0.7)
+  }
+  el.oninput = (e) => {
+    const k = e.target.dataset.mix
+    if (!k) return
+    prefs[k] = +e.target.value
+    e.target.nextElementSibling.textContent = prefs[k] + '%'
+    music()?.adjust()
+  }
+  el.onchange = () => save()
+  el.onclick = (e) => {
+    const button = e.target.closest('button')
+    if (!button || button.dataset.a) return
+    const { cmd, mode } = button.dataset
+    if (mode !== undefined) prefs.mode = +mode
+    if (cmd === 'mute') prefs.mute = !prefs.mute
+    if (cmd === 'listen' && !ride) {
+      if (previewMix) stopAudition()
+      else {
+        prefs.mute = false
+        audition()
+      }
+    }
+    if (cmd === 'next') {
+      if (!music()) audition()
+      music()?.next()
+    }
+    music()?.adjust()
+    save()
+    draw()
+  }
+  draw()
+}
+
 function save(completed = false) {
   try {
     if (native) send('save', { completed, json: JSON.stringify({ ...db, draft: undefined }) })
@@ -74,6 +214,7 @@ function toast(msg) {
 function chime(high = false) {
   if (!audio || !db.sound) return
   try {
+    mix?.duck()
     let osc = audio.createOscillator(),
       vol = audio.createGain()
     osc.type = 'sine'
@@ -94,7 +235,7 @@ function deviceBtn() {
   )
 }
 function nav() {
-  return `<header><div class="brand"><img src="${BRAND}" alt="100K PACE"></div><nav>${btn('home', icon('bike') + '训练中心', view === 'home' ? 'on' : '')}${btn('free', icon('route') + '自由骑行')}${btn('trends', icon('chart-line') + '训练趋势', view === 'trends' ? 'on' : '')}${btn('history', icon('history') + '骑行记录', view === 'history' ? 'on' : '')}</nav><div class="tools"><span id="deviceBtn">${deviceBtn()}</span>${btn('settings', icon('settings'), 'ico', '个人设置')}${btn('full', icon('arrows-maximize'), 'ico', '切换全屏')}</div></header>`
+  return `<header><div class="brand"><img src="${BRAND}" alt="100K PACE"></div><nav>${btn('home', icon('bike') + '训练中心', view === 'home' ? 'on' : '')}${btn('free', icon('route') + '自由骑行')}${btn('trends', icon('chart-line') + '训练趋势', view === 'trends' ? 'on' : '')}${btn('history', icon('history') + '骑行记录', view === 'history' ? 'on' : '')}${btn('garage', icon('shirt') + '装备车库')}</nav><div class="tools"><span id="deviceBtn">${deviceBtn()}</span>${btn('settings', icon('settings'), 'ico', '个人设置')}${btn('full', icon('arrows-maximize'), 'ico', '切换全屏')}</div></header>`
 }
 const bars = (l) =>
   `<span class="level" aria-label="难度 ${l} / 5">${[1, 2, 3, 4, 5].map((n) => `<i style="height:${5 + n * 2}px;background:${n <= l ? 'var(--orange)' : '#445063'}"></i>`).join('')}</span>`
@@ -141,7 +282,11 @@ function popup(id, title, body) {
   modal.innerHTML = `<article role="dialog" aria-modal="true"><div class="row"><h2>${title}</h2>${id === 'pause' ? '' : btn('close', icon('x'), 'ico', '关闭')}</div>${body}</article>`
   modal.hidden = false
 }
+let disposeGarage
 function close() {
+  stopAudition()
+  disposeGarage?.()
+  disposeGarage = null
   if (dialog === 'devices') {
     clearTimeout(scanTimer)
     send('stopScan')
@@ -166,7 +311,7 @@ function settings() {
   popup(
     'settings',
     '个人设置',
-    `<p>设置用于计算训练目标和虚拟速度，数据仅保存在本机。</p><label>功能阈值功率 FTP（W）<input id="ftp" type="number" value="${db.ftp}" min="50" max="600"></label><label>体重（kg）<input id="kg" type="number" value="${db.weight}" min="25" max="250" step="0.1"></label><label>自行车重量（kg）<input id="bikeKg" type="number" min="3" max="40" step="0.1" value="${db.bike ?? 9}"></label><label>骑行姿势<select id="posture">${['舒适', '低趴', '计时'].map((n, i) => '<option ' + (i === db.posture ? 'selected' : '') + ' value="' + i + '">' + n + '</option>').join('')}</select></label><label>最大心率（选填）<input id="hrmax" type="number" min="80" max="250" placeholder="bpm" value="${db.hrMax || ''}"></label><label>分段提示音<input type="checkbox" id="sound" ${db.sound ? 'checked' : ''}></label><p>未测过 FTP 时，请先选择适合自己的保守功率。200 W 仅为初始值。训练中可用 ↑ ↓ 调整目标。</p>${btn('save', '保存设置', 'primary wide')}`,
+    `<p>设置用于计算训练目标和虚拟速度，数据仅保存在本机。</p><label>功能阈值功率 FTP（W）<input id="ftp" type="number" value="${db.ftp}" min="50" max="600"></label><label>体重（kg）<input id="kg" type="number" value="${db.weight}" min="25" max="250" step="0.1"></label><label>自行车重量（kg）<input id="bikeKg" type="number" min="3" max="40" step="0.1" value="${db.bike ?? 9}"></label><label>骑行姿势<select id="posture">${['舒适', '低趴', '计时'].map((n, i) => '<option ' + (i === db.posture ? 'selected' : '') + ' value="' + i + '">' + n + '</option>').join('')}</select></label><label>最大心率（选填）<input id="hrmax" type="number" min="80" max="250" placeholder="bpm" value="${db.hrMax || ''}"></label><label>训练与补给提示音<input type="checkbox" id="sound" ${db.sound ? 'checked' : ''}></label><p>未测过 FTP 时，请先选择适合自己的保守功率。200 W 仅为初始值。训练中可用 ↑ ↓ 调整目标。</p>${btn('save', '保存设置', 'primary wide')}`,
   )
 }
 const auxNames = { hr: '心率带', lr: '双边功率计', core: 'CORE 体温传感器' }
@@ -655,6 +800,22 @@ function setup() {
  <div><h4>骑行界面</h4><div class="choices">${layouts.map((t, i) => btn('layout-' + i, t, i === selection.layout ? 'on' : '')).join('')}</div>
  <h4>时段</h4><div class="choices daytime">${lights.map((t, i) => btn('light-' + i, t, i === selection.light ? 'on' : '')).join('')}</div>
  <h4>动态模糊　·　B 键切换</h4><div class="choices">${blurLevels.map((t, i) => btn('blur-' + i, t, i === db.blur ? 'on' : '')).join('')}</div>
+ ${
+   restoring
+     ? ''
+     : btn(
+         'plan',
+         icon('bottle') +
+           '补给计划 · ' +
+           (db.plan
+             ?.filter((x) => x.on)
+             .map((x) => x.label + ' ' + x.every + ' 分')
+             .join(' / ') || '未开启') +
+           icon('chevron-right'),
+         'device wide planLink',
+       )
+ }
+ ${btn('soundpanel', icon(db.mix.mute ? 'volume-off' : 'volume') + '骑行声场 · ' + (db.mix.mute ? '已静音' : places[selection.route][1]) + icon('chevron-right'), 'device wide soundLink')}
  <label class="ghostLabel">个人最佳影子 ${prev ? '' : '· 暂无匹配记录'} <input type="checkbox" id="shadow" ${prev && selection.ghost ? 'checked' : ''} ${prev ? '' : 'disabled'}></label>
  <h4>设备与控制</h4>${restoring && db.draft.demo ? '<p>继续模拟记录，不向设备发送控制指令。</p>' : btn('devices', icon('bluetooth') + (connected ? esc(connected.name) : '连接蓝牙骑行台') + icon('chevron-right'), 'device wide')}
  ${connected && !(restoring && db.draft.demo) ? '<div id="deviceModes">' + controlMarkup() + '</div>' : '<p>模拟体验不控制设备，记录独立标记。</p>'}
@@ -664,7 +825,7 @@ function setup() {
   $('article').classList.add('setupPanel')
   $('article h2').insertAdjacentHTML(
     'afterend',
-    '<span class=kitLabel>100K × anGEL　/　VAN RYSEL　RCR-F　S 码</span>',
+    '<span class=kitLabel>100K　/　' + bikeName(restoring ? db.draft.kit : db.kit) + '</span>',
   )
   if (c.test && !free) $('.ghostLabel').hidden = true
   if (restoring)
@@ -708,6 +869,7 @@ function checkpoint(leave = false) {
   const draft = { ...state, selection: { ...selection }, index, ftp: ride.ftp, weight: ride.weight }
   if (leave) {
     db.draft = draft
+    stopScore()
     ride = null
     track?.dispose()
     track = null
@@ -822,6 +984,7 @@ function summary(i, fresh = false) {
     'summary',
     fresh ? (a.complete ? '训练完成' : '骑行已保存') : '训练报告',
     A.report(a, db.history) +
+      fuelReport(a) +
       `<div class="actions reportActions">${btn('delete-' + i, icon('trash'), 'ico', '删除记录')}${btn('export-' + i, 'CSV', 'secondary')}${btn('fit-' + i, 'FIT', 'secondary')}${btn('tcx-' + i, 'TCX', 'secondary')}${btn('close', '完成', 'primary')}</div>`,
   )
   $('article').classList.add('report')
@@ -857,6 +1020,7 @@ function hud(r, resume = false) {
     hills = route.profile
   const mapPath = Array.from({ length: 241 }, (_, i) => [i, 30 + M.road((i * route.length) / 240) * 0.8])
   main.innerHTML = `<div id="world"></div><div id="hud">
+ <div id="fuel" role="status"></div>
  <section class="block rideName"><div class="deviceLine"><div id="mode"></div><div id="brakeControls" hidden>${btn('brakedown', '−', '', '降低阻力 [')}${btn('brakeup', '+', '', '增加阻力 ]')}</div></div><b>${r.c.name}</b><span id="left"></span><span id="signal"></span></section>
  <section class="block strip">${[
    ['速度', 'km/h', 'brand-speedtest', 0],
@@ -868,7 +1032,7 @@ function hud(r, resume = false) {
  ]
    .map(([n, u, ico, i]) => `<div><small>${icon(ico)}<span>${n}</span> ${u}</small><b id="m${i}">—</b></div>`)
    .join('')}</section>
- <section id="lines" class="block"></section><div class="block cameras">${btn('cycle', '<span id="layoutName"></span>', '', '切换仪表 V')}${btn('data', icon('layout-grid'), '', '全部数据 D')}${btn('camera', icon('camera'), 'ico', '切换视角 C · 跟车 / 远景 / 第一人称 / 侧面 / 近景 / 斜后方')}${btn('full', icon('arrows-maximize'), 'ico', '切换全屏')}</div>
+ <section id="lines" class="block"></section><div class="block cameras">${btn('cycle', '<span id="layoutName"></span>', '', '切换仪表 V')}${btn('data', icon('layout-grid'), '', '全部数据 D')}${btn('soundpanel', icon('volume'), 'ico', '骑行声场 · M 静音')}${btn('camera', icon('camera'), 'ico', '切换视角 C · 跟车 / 远景 / 第一人称 / 侧面 / 近景 / 斜后方')}${btn('full', icon('arrows-maximize'), 'ico', '切换全屏')}</div>
  <div class="rail leftRail">
  <section class="block effort"><div class="band row"><strong id="stage"></strong><b id="remain"></b><i id="done"></i></div>
  <div class="wattsRow"><div><small>实时功率 W</small><b id="watts">—</b></div><div><small>${r.free ? '平均' : '目标'} W</small><b id="goal">—</b><span id="delta"></span></div></div>
@@ -888,6 +1052,7 @@ function hud(r, resume = false) {
  <div class="row controls"><div>${btn('down', icon('minus'), 'ico', '降低强度 ↓')}<b id="bias"></b>${btn('up', icon('plus'), 'ico', '提高强度 ↑')}</div><div>${btn('pause', icon('player-pause') + '暂停', 'primary')}${btn('skip', icon('player-track-next') + '下一段', 'secondary')}${btn('lap', icon('stopwatch') + '计圈', 'secondary', '手动计圈 Tab')}</div>${btn('end', icon('flag') + '结束骑行', 'secondary')}</div></div></div>`
   side(r)
   setLayout(r.layout)
+  fuelHUD(r)
 }
 function side(r) {
   for (let b of document.querySelectorAll('.tabs button'))
@@ -1065,6 +1230,8 @@ function begin(demo) {
     km: 0,
     speed: 0,
     cam: 0,
+    kit: db.kit || defaultKit(),
+    fuel: restoring ? [] : newFuel(db.plan),
     energy: 0,
     measured: 0,
     peak: 0,
@@ -1088,12 +1255,13 @@ function begin(demo) {
     erg = false
   }
   if (ride.c.test && ride.c.steps[ride.i]?.open && restoring) ride.testInvalid = true
+  mix = startScore(ride.route)
   M.selectRoute(ride.route)
   ghost = selectGhost()
   hud(ride, restoring)
   restoring = false
   try {
-    track = scene($('#world'), ride.route, selection.light, db.blur)
+    track = scene($('#world'), ride.route, selection.light, db.blur, ride.kit)
   } catch (e) {
     setLayout(2)
     console.error(e)
@@ -1168,6 +1336,8 @@ function tickPart(r, dt, now) {
   const stepTime = Math.min(dt, s.d - r.time)
   r.total += r.i === r.c.steps.length - 1 ? stepTime : dt
   if (Math.abs(r.total - Math.round(r.total)) < 1e-8) r.total = Math.round(r.total)
+  if (advance(r)) chime(true)
+  if (Math.floor(r.total) !== old) fuelHUD(r)
   r.time += dt
   let aim = goal()
   const wave = Math.sin(r.total * 1.3) * 0.035 + Math.sin(r.total * 3.5) * 0.02
@@ -1192,6 +1362,10 @@ function tickPart(r, dt, now) {
   }
   const speed = get('speed')
   r.speed = R.virtualSpeed(r, db, w, d0, dt)
+  if (Math.floor(r.total) !== old) {
+    mix?.update(r.speed, (w ?? 0) / r.ftp)
+    if (mix && $('#onAir #playing')) $('#onAir #playing').textContent = mix.title
+  }
   r.km += (dt * r.speed) / 3600
   M.integrate(r, dt, d0, w, rpm, hr, aim, s.rpm)
   if (Math.floor(r.total) !== old) {
@@ -1295,6 +1469,8 @@ function pause(note = '') {
       note = '自主测试已中断，本次不估算 FTP。' + note
     }
     ride.paused = true
+    $('#onAir')?.remove()
+    mix?.pause()
     stopErg()
     track?.pause()
     checkpoint()
@@ -1325,6 +1501,7 @@ function resume() {
   }
   close()
   ride.paused = false
+  mix?.resume()
   ride.last = performance.now()
   ride.missing = null
   ride.stall = null
@@ -1349,6 +1526,7 @@ function finish(complete = false, discard = false) {
   clearTimeout(reconnectTimer)
   if (discard) clearDraft()
   else delete db.draft
+  stopScore()
   ride = null
   track?.dispose()
   track = null
@@ -1366,6 +1544,8 @@ function finish(complete = false, discard = false) {
     hrMax: db.hrMax || null,
     laps: [...r.laps, ...(r.total - r.lap.from >= 1 ? [M.summarize(r, r.lap)] : [])],
     metrics: r.values,
+    fuel: r.fuel,
+    kit: r.kit,
     stars: r.completed.filter((t) => t === 'star').length,
     blocks: r.blocks,
     weight: db.weight,
@@ -1394,6 +1574,15 @@ function history() {
     `<section class="library history"><h2>骑行记录</h2><p>累计 ${actual.length} 次实际骑行　·　${actual.reduce((s, r) => s + r.km, 0).toFixed(2)} km　·　${Math.floor(actual.reduce((s, r) => s + r.time, 0) / 60)} 分钟</p>${h.length ? h.map((r, i) => btn('summary-' + i, `<strong>${A.title(r)}</strong><span>${r.demo ? '模拟体验' : r.complete ? '已完成' : '部分完成'}</span><span>${new Date(r.id).toLocaleString('zh-CN')}</span><span>${clock(r.time)}</span><span>${r.km.toFixed(2)} km</span><span>${r.avg ?? '—'} W</span>${icon('chevron-right')}`, 'record wide')).join('') : '<div class="empty">' + icon('bike') + '<h3>还没有骑行记录</h3><p>完成训练后，可在这里回顾功率曲线和导出数据。</p>' + btn('home', '选择训练', 'primary') + '</div>'}</section>`
 }
 function dismiss() {
+  if (dialog === 'mix') {
+    stopAudition()
+    setup()
+    return
+  }
+  if (dialog === 'plan') {
+    setup()
+    return
+  }
   if (dialog === 'start') restoring = false
   if (dialog === 'aux') {
     stopAux()
@@ -1420,6 +1609,34 @@ document.addEventListener('click', (e) => {
     key = parts.join('-'),
     i = Number(key)
   switch (op) {
+    case 'soundpanel':
+      soundPanel()
+      break
+    case 'garage':
+      popup('garage', '装备车库', '<div id="workshop"></div>')
+      $('article').classList.add('garagePanel')
+      disposeGarage = garage($('#workshop'), db.kit, (kit) => {
+        db.kit = kit
+        save()
+        close()
+        toast('已装备 · ' + bikeName(kit))
+      })
+      break
+    case 'plan':
+      popup('plan', '补给计划', '<div id="plan"></div>')
+      planner($('#plan'), db.plan, selection.free ? null : level().duration, (p) => {
+        db.plan = p
+        save()
+        setup()
+      })
+      break
+    case 'supply':
+      if (ride && !ride.paused) {
+        resolve(ride, +parts[0], parts[1])
+        fuelHUD(ride)
+        checkpoint()
+      }
+      break
     case 'minutes':
       if (!E.durations.includes(i) || restoring) return
       minutes = i
@@ -1629,9 +1846,7 @@ document.addEventListener('click', (e) => {
       ride.cam = (ride.cam + 1) % 6
       if (ride.layout === 2) setLayout(0)
       toast(
-        ['跟车', '远景', '第一人称', 'VAN RYSEL  RCR-F  ·  S 码', '100K × anGEL  ·  跟车近景', '斜后方跟拍'][
-          ride.cam
-        ],
+        ['跟车', '远景', '第一人称', bikeName(ride.kit), '100K × anGEL  ·  跟车近景', '斜后方跟拍'][ride.cam],
       )
       break
     case 'full':
@@ -1666,12 +1881,28 @@ document.addEventListener('click', (e) => {
   }
 })
 document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && $('#onAir') && !dialog) {
+    $('#onAir').remove()
+    return
+  }
   if (e.key === 'Escape') {
     if (dialog) dismiss()
     else if (ride) pause()
     return
   }
   if (!ride || e.repeat) return
+  if (!dialog && e.code === 'KeyM' && !e.metaKey && !e.ctrlKey && !e.altKey) {
+    db.mix.mute = !db.mix.mute
+    mix?.adjust()
+    if ($('#onAir')) {
+      $('#onAir').remove()
+      soundPanel()
+    }
+    save()
+    toast(db.mix.mute ? '背景已静音 · 保留提示音' : '背景声音已恢复')
+    return
+  }
+  if (e.target.matches('#onAir input') && e.code.startsWith('Arrow')) return
   if (e.code === 'Space' && dialog === 'data' && e.target.tagName !== 'SELECT') {
     e.preventDefault()
     close()

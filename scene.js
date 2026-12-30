@@ -2,14 +2,14 @@ import { atmosphere, surfaces, scatter, branches } from './surfaces.js'
 import { optics } from './optics.js'
 import { spray } from './spray.js'
 import { roadCyclist } from './athlete.js'
-import { bb, S, vanRysel } from './gear.js'
+import { bb, S, roadBike } from './gear.js'
 import { height as hill, length, road, grade } from './metrics.js'
 import * as T from 'three'
 const V = (...v) => new T.Vector3(...v),
   PI = Math.PI,
   tau = PI * 2,
   { sin, cos } = Math
-export function scene(dom, route = 0, light = 0, blur = 1) {
+export function scene(dom, route = 0, light = 0, blur = 1, kit) {
   const style = light || [2, 1, 3, 4, 2][route],
     night = style === 4,
     warm = style === 3 || style === 1,
@@ -459,8 +459,8 @@ export function scene(dom, route = 0, light = 0, blur = 1) {
   function tube(p, q, r, c, parent = rider, r2 = r) {
     return span(mesh(parent, new T.CylinderGeometry(r2, r, 1, 14), c), V(...p), V(...q))
   }
-  const wheels = vanRysel({ rider, mesh, grp, tube, joint, texture })
-  const athlete = roadCyclist({ mesh, rider, joint, grp, span, tube })
+  const wheels = roadBike({ rider, mesh, grp, tube, joint, texture, kit })
+  const athlete = roadCyclist({ mesh, rider, joint, grp, span, tube, kit })
   const pedal = athlete.pose
   const tailLamp = mesh(
     rider,
@@ -652,6 +652,7 @@ export function scene(dom, route = 0, light = 0, blur = 1) {
         m.geometry?.dispose()
         m.material?.map?.dispose()
         m.material?.userData?.logo?.dispose()
+        m.material?.userData?.patches?.forEach((t) => t.dispose())
         m.material?.dispose()
       })
       surface.dispose()

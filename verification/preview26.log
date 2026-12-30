@@ -1,0 +1,6 @@
+top nil Optional({"canvas":2880,"audioPeak":0,"visible":"visible","framesDone":0,"lost":false,"errors":[]})
+ride nil Optional({"canvas":2880,"audioPeak":0.06155453622341156,"visible":"visible","framesDone":291,"lost":false,"errors":[]})
+all nil Optional({"canvas":2880,"audioPeak":0.030779283493757248,"visible":"visible","framesDone":356,"lost":false,"errors":[]})
+side nil Optional({"canvas":2880,"audioPeak":0.02122412994503975,"visible":"visible","framesDone":666,"lost":false,"errors":[]})
+back nil Optional({"canvas":2880,"audioPeak":0.06422700732946396,"visible":"visible","framesDone":983,"lost":false,"errors":[]})
+quarter nil Optional({"audioPeak":0.06730438768863678,"visible":"visible","framesDone":1300,"errors":[]})

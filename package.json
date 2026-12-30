@@ -1,6 +1,6 @@
 {
   "name": "100k-pace",
-  "version": "2.5.0",
+  "version": "2.6.0",
   "description": "100K PACE offline Mac cycling trainer",
   "scripts": {
     "test": "node build.mjs && node test.mjs",

@@ -1,8 +1,8 @@
 import { kit, brand } from './kit.mjs'
-import { readFileSync as read, writeFileSync as write } from 'node:fs'
+import { readdirSync, readFileSync as read, writeFileSync as write } from 'node:fs'
 import { build } from 'esbuild'
 let icons = {}
-for (let i of 'bike bluetooth bluetooth-connected settings arrows-maximize history clock bolt mountain chart-bar player-play player-pause player-track-next square chevron-right check x plus minus device-heart-monitor gauge target flame route calendar download trash refresh camera flag volume volume-off activity list-details adjustments-horizontal stopwatch star map chart-line arrow-left wifi-off chart-histogram layout-grid circle-check info-circle trophy brand-speedtest heart stairs'
+for (let i of 'bike bluetooth bluetooth-connected settings arrows-maximize history clock bolt mountain chart-bar player-play player-pause player-track-next square chevron-right check x plus minus device-heart-monitor gauge target flame route calendar download trash refresh camera flag volume volume-off activity list-details adjustments-horizontal stopwatch star map chart-line arrow-left wifi-off chart-histogram layout-grid circle-check info-circle trophy brand-speedtest heart stairs droplet shirt bottle cookie sunglasses bell rocket crown meteor sun snowflake clover rainbow wind feather skull cherry fish plant cat paw atom yin-yang ghost butterfly sparkles moon-stars diamond balloon'
   .toLowerCase()
   .split(' ')) {
   icons[i] = read('node_modules/@tabler/icons/icons/outline/' + i + '.svg', 'utf-8')
@@ -15,6 +15,13 @@ let js = (
     minify: true,
     target: 'safari17',
     define: {
+      AUDIO_BANK: JSON.stringify(
+        Object.fromEntries(
+          readdirSync('sounds')
+            .filter((f) => f.endsWith('.mp3'))
+            .map((f) => [f.slice(0, -4), read('sounds/' + f).toString('base64')]),
+        ),
+      ),
       DAY_HDR: JSON.stringify(read('hdr/kloofendal_48d_partly_cloudy_puresky.hdr').toString('base64')),
       DUSK_HDR: JSON.stringify(read('hdr/kloppenheim_06_puresky.hdr').toString('base64')),
       ATHLETE: JSON.stringify(read('athlete.bin').toString('base64')),
