@@ -1,0 +1,643 @@
+nav {
+  margin-left: clamp(32px, 4.2vw, 100px);
+  gap: clamp(18px, 2.25vw, 62px);
+}
+header .brand {
+  letter-spacing: -1px;
+}
+.recovery {
+  margin-top: 13px;
+  align-self: flex-start;
+  color: #7eead0;
+}
+button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+h4 {
+  margin: 14px 0 8px;
+  font-size: 15px;
+}
+article.setupPanel,
+article.report {
+  width: min(965px, 95vw);
+  padding: 23px 28px;
+  max-height: 92vh;
+  border-radius: 18px;
+}
+.setup {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 26px;
+  margin-top: 17px;
+}
+.setup > div + div {
+  border-left: 1px solid #384556;
+  padding-left: 26px;
+}
+.setup h4:first-child {
+  margin-top: 0;
+}
+.setup .profile {
+  height: 70px;
+  background-color: #0b1524;
+  padding: 0 6px;
+  margin-block: 10px;
+}
+.setup p {
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 10px 0;
+  color: #adbed1;
+}
+.setup .ghostLabel {
+  padding: 15px 0;
+  margin-top: 13px;
+  font-size: 14px;
+  border-bottom: 1px solid var(--line);
+}
+.choices {
+  display: flex;
+  padding: 4px;
+  background: #0b1421;
+  gap: 3px;
+  border-radius: 9px;
+}
+.choices button {
+  flex: 1;
+  padding: 10px 2px;
+  color: #adbed1;
+  font-size: 14px;
+  border-radius: 6px;
+}
+.choices button.on {
+  color: #fff;
+  background: #344963;
+}
+.levels button.on {
+  background: var(--orange);
+}
+.daytime button,
+#deviceModes button {
+  font-size: 13px;
+}
+.planInfo {
+  font-size: 13px;
+  color: #b3c7db;
+}
+.planInfo b {
+  font: 700 18px var(--num);
+  color: white;
+}
+.routeList {
+  display: grid;
+  gap: 6px;
+}
+.routeList button {
+  display: grid;
+  grid-template-columns: 72px 1fr 0.8fr 1.05fr;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  font-size: 14px;
+  text-align: left;
+  background: #1b293a;
+  border: 1px solid #304157;
+}
+.routeList button.selected {
+  background: #233549;
+  border-color: #ff8346;
+}
+.routeList button:hover {
+  background: #293b51;
+}
+.routeList svg {
+  width: 100%;
+  height: 22px;
+}
+.routeList small,
+.routeList span {
+  font-size: 12px;
+  font-weight: 450;
+  color: #b0c2da;
+}
+.routeList small {
+  text-align: right;
+}
+.reportGrid {
+  display: grid;
+  gap: 7px;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+.reportGrid > div,
+.panels > section,
+.reportPlot {
+  background: #0d1725;
+  border-radius: 10px;
+  padding: 14px;
+  color: #afc1d4;
+  font-size: 13px;
+}
+.reportGrid small {
+  display: block;
+  margin-bottom: 5px;
+  font-size: 13px;
+}
+.reportGrid b {
+  font: 700 26px var(--num);
+  color: white;
+}
+.reportPlot {
+  margin-top: 12px;
+}
+.reportPlot svg {
+  width: 100%;
+  height: 132px;
+  margin: 10px auto;
+  display: block;
+  background: repeating-linear-gradient(0deg, #ffffff12 0 1px, transparent 1px 25%);
+  cursor: crosshair;
+}
+.reportPlot .row {
+  font-variant-numeric: tabular-nums;
+}
+.reportPlot small {
+  font-size: 12px;
+}
+.reportPlot b {
+  color: white;
+}
+.report p {
+  margin: 12px 0;
+  font-size: 14px;
+}
+.panels {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 12px;
+}
+.panels h3 {
+  margin: 0 0 14px;
+  color: white;
+  font-size: 16px;
+}
+.panels p {
+  font-size: 13px;
+  margin-bottom: 5px;
+}
+.zChart > div {
+  display: grid;
+  grid-template-columns: 25px 1fr 44px;
+  gap: 10px;
+  align-items: center;
+  font: 700 14px var(--num);
+  margin: 5px 0;
+}
+.zChart > div > div {
+  height: 8px;
+  background: #19283b;
+  border-radius: 2px;
+}
+.zChart i {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+}
+.zChart small {
+  font-size: 14px;
+}
+.zChart span {
+  text-align: right;
+}
+.stepTable {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.stepTable > * {
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+}
+.stepTable b {
+  color: #acc3db;
+}
+.reportActions {
+  position: sticky;
+  bottom: -23px;
+  background: #161f2e;
+  padding: 15px 0;
+  border-top: 1px solid var(--line);
+}
+.reportActions button:first-child {
+  margin-right: auto;
+}
+.dashboard {
+  margin: 24px auto;
+  max-width: 1650px;
+}
+.dashboard .panels > section,
+.dashboard .reportGrid > div {
+  background: #172334;
+  padding: 20px;
+}
+.dashboard .reportGrid b {
+  font-size: 32px;
+}
+.dashboard h3 small {
+  margin-left: 10px;
+  color: #93a6be;
+  font-weight: 500;
+  font-size: 13px;
+}
+.daily {
+  height: 110px;
+  display: flex;
+  align-items: flex-end;
+  gap: 5px;
+  background: repeating-linear-gradient(0deg, #ffffff0d 0 1px, transparent 1px 33%);
+}
+.daily i {
+  flex: 1;
+  border-radius: 3px 3px 0 0;
+}
+.dashboard .primary {
+  margin-top: 16px;
+}
+label select {
+  background: #0d1828;
+  border: 1px solid #394a62;
+  padding: 9px 15px;
+  color: white;
+  border-radius: 7px;
+}
+#hud .rideName {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-content: center;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px;
+  padding: 7px 1em;
+}
+#signal {
+  grid-column: 1/-1;
+  font-size: 0.8em;
+  color: #a1bed2;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+#signal.warn,
+#next.upcoming {
+  color: #ffc561;
+}
+#hud #mode {
+  grid-column: 1/-1;
+  font-size: 0.85em;
+}
+#hud .rideName b {
+  font-size: 1.14em;
+}
+#hud #left {
+  font-size: 0.9em;
+  white-space: nowrap;
+}
+#hud .cameras button {
+  padding: 0 0.58em;
+  font-size: 1em;
+}
+#hud .cameras button:first-child {
+  color: #ff9d67;
+}
+#hud .cameras .ico {
+  width: auto;
+}
+#hud.free [data-a='skip'],
+#hud.free .controls > div:first-child,
+#hud.free [data-a='tab-blocks'] {
+  display: none;
+}
+#hud.free .controls {
+  justify-content: flex-end;
+}
+#hud.free .profile {
+  width: 100%;
+  height: 6vh;
+}
+#lines {
+  display: none;
+}
+#hud.view2 {
+  background: #070e19;
+}
+#hud.view2 #lines {
+  position: absolute;
+  display: grid;
+  grid-template-rows: repeat(3, 1fr);
+  left: calc(var(--edge) + var(--width) + var(--gap));
+  right: calc(var(--edge) + var(--width) + var(--gap));
+  top: calc(var(--dy) + var(--head) + var(--gap));
+  bottom: 22vh;
+  overflow: hidden;
+  padding: 0 1.4vw;
+  background: #101d2f;
+}
+#lines > div {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+#lines > div + div {
+  border-top: 1px solid #32455f;
+}
+#lines b {
+  font: 700 min(5vw, 8.7vh)/1 var(--num);
+}
+#lines svg {
+  position: absolute;
+  right: 0;
+  width: 74%;
+  height: 74%;
+  background:
+    repeating-linear-gradient(0deg, #ffffff12 0 1px, transparent 1px 25%),
+    repeating-linear-gradient(90deg, #ffffff0b 0 1px, transparent 1px 10%);
+}
+#hud.view2 .block {
+  background: #101d2f;
+  border-color: #23374f;
+  box-shadow: none;
+}
+#hud.view2 .trend {
+  visibility: hidden;
+}
+#hud.view2 .leftRail .effort {
+  padding-bottom: 2vh;
+}
+#hud.view2 #watts {
+  font-size: min(7.1vw, 12vh);
+}
+#hud.view1 .trend,
+#hud.view1 .side,
+#hud.view1 .zones,
+#hud.view1 .miniStats {
+  display: none;
+}
+#hud.view1 .block {
+  background: #061225bc;
+  backdrop-filter: blur(8px);
+}
+#hud.view1 .effort,
+#hud.view1 .terrain {
+  width: 90%;
+}
+#hud.view1 .terrain {
+  margin-left: auto;
+}
+#hud.view1 .cues {
+  padding-block: 1vh;
+}
+#hud.view1 #watts {
+  font-size: 4.5vw;
+}
+#hud.view1 .terrain svg {
+  height: 9.5vh;
+}
+#hud.view1 .bottom {
+  left: 13%;
+  right: 13%;
+}
+#hud.view1 .controls,
+#hud.view1 .cameras {
+  transition: opacity 0.3s;
+}
+#hud.view1.sleep .cameras {
+  opacity: 0;
+  pointer-events: none;
+}
+#hud.view1.sleep .controls {
+  display: none;
+}
+#hud.view1.sleep #timeline {
+  margin-bottom: 0;
+}
+#hud.view1.sleep .rightRail {
+  top: var(--dy);
+}
+#hud.view1.sleep .cameras button {
+  pointer-events: none;
+}
+@media (max-width: 1180px) {
+  nav {
+    gap: 18px;
+    margin-left: 3vw;
+  }
+  nav button {
+    font-size: 14px;
+  }
+  nav svg {
+    display: none;
+  }
+  #hud.view1 .bottom {
+    left: var(--edge);
+    right: var(--edge);
+  }
+}
+@media (max-width: 1020px) {
+  #hud .rideName {
+    padding: 4px 9px;
+  }
+  #hud .rideName b {
+    font-size: 1.05em;
+  }
+  #hud .cameras button {
+    padding-inline: 0.44em;
+  }
+  .routeList button {
+    grid-template-columns: 50px 1fr 0.8fr 1fr;
+  }
+  .setup {
+    gap: 14px;
+  }
+  .setup > div + div {
+    padding-left: 14px;
+  }
+  .reportGrid b {
+    font-size: 22px;
+  }
+}
+@media (max-height: 760px) {
+  .setup .profile {
+    height: 44px;
+  }
+  .routeList button {
+    padding-block: 7px;
+  }
+  .setup p {
+    margin: 7px 0;
+  }
+  .setup h4 {
+    margin: 9px 0 5px;
+  }
+  .setup .ghostLabel {
+    padding-block: 10px;
+  }
+  .setupPanel {
+    padding-block: 16px !important;
+  }
+  .choices button {
+    padding-block: 7px;
+  }
+  #hud .rideName {
+    gap: 1px;
+  }
+}
+@media (max-width: 1050px) {
+  #hud .routeLabel {
+    font-size: 10px;
+    white-space: nowrap;
+  }
+}
+
+#hud .deviceLine {
+  display: flex;
+  grid-column: 1/-1;
+  align-items: center;
+  gap: 0.6em;
+}
+#brakeControls:not([hidden]) {
+  display: flex;
+  gap: 5px;
+}
+#brakeControls button {
+  padding: 0;
+  height: 23px;
+  width: 30px;
+  line-height: 20px;
+  font-size: 19px;
+  font-weight: 700;
+  background: #ffffff20;
+  border-radius: 5px;
+}
+#brakeControls button:hover {
+  background: #ff7630;
+}
+.setupPanel .kitLabel {
+  margin-right: auto;
+  margin-left: 18px;
+  font:
+    600 12px barlow,
+    sans-serif;
+  color: #65e9d9;
+  letter-spacing: 0.5px;
+}
+@media (max-width: 780px) {
+  .setupPanel .kitLabel {
+    display: none;
+  }
+}
+
+#plans,
+.lengths {
+  display: flex;
+  align-items: center;
+}
+#plans {
+  gap: 18px;
+}
+.lengths {
+  background: #101b2c;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 9px;
+  border: 1px solid #26384f;
+}
+.lengths button {
+  padding: 6px 11px;
+  font-size: 13px;
+  border-radius: 6px;
+  font-weight: 600;
+  color: #a8bcce;
+}
+.lengths button.on {
+  background: #28425c;
+  color: #8df6e9;
+}
+.lengths button:hover {
+  background: #324f6a;
+  color: white;
+}
+.setup .lengths {
+  margin-bottom: 6px;
+}
+.setup .lengths button {
+  flex: 1;
+}
+#hud.ftpTest [data-a='skip'],
+#hud.ftpTest .controls > div:first-child {
+  display: none;
+}
+#hud.ftpTest .controls {
+  justify-content: flex-end;
+}
+.ftpResult {
+  margin: 8px 0 12px;
+  padding: 12px 16px;
+  border-radius: 9px;
+  background: #12383c;
+  color: #7ff0dd;
+  font-weight: 600;
+}
+@media (max-width: 1160px) {
+  #plans {
+    gap: 9px;
+  }
+  #plans h2 {
+    font-size: 18px;
+  }
+  .lengths button {
+    padding: 5px 8px;
+  }
+  #filters button {
+    padding-inline: 7px;
+  }
+}
+@media (max-width: 960px) {
+  .libhead {
+    flex-wrap: wrap;
+    gap: 9px;
+  }
+  #hero .actions button {
+    padding-inline: 14px;
+  }
+}
+.trainerResults {
+  max-height: 32vh;
+  overflow-y: auto;
+}
+.trainerResults .device span {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  min-width: 0;
+  overflow: hidden;
+}
+.trainerResults small {
+  margin-left: auto;
+  color: #8dd3fe;
+  white-space: nowrap;
+}
+.trainerResults .device svg:last-child {
+  margin-left: 0;
+}
+.trainerResults svg {
+  flex-shrink: 0;
+}
+.brakeFormat {
+  font-size: 13px;
+  color: var(--dim);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}

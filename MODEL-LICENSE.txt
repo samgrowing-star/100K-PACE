@@ -1,0 +1,18 @@
+PACE 2.3 • athlete mesh and motion
+
+Base human topology and rig — MakeHuman Community, CC0.
+Source https://github.com/makehumancommunity/makehuman/tree/master/makehuman/data
+3dobjs/base.obj (saved as body.obj), rigs/default.mhskel, rigs/default_weights.mhw,
+targets/macrodetails/caucasian-male-young.target,
+targets/macrodetails/universal-male-young-maxmuscle-averageweight.target.
+Original notices and contributor credits are included with the files in assets23/mh.
+https://creativecommons.org/publicdomain/zero/1.0/
+
+The fitted riding pose, 32-phase animation, clothing shader, helmet, glasses and shoe geometry are PACE adaptations. 100K artwork is from the user's own R8 jersey project and is separate from the MakeHuman CC0 files.
+
+PACE 2.4 • offline sky lighting
+Kloofendal 48d Partly Cloudy (Pure Sky) and Kloppenheim 06 (Pure Sky)
+Poly Haven, licensed CC0 https://polyhaven.com/license
+https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky
+https://polyhaven.com/a/kloppenheim_06_puresky
+1K Radiance HDR panoramas embedded for local rendering.

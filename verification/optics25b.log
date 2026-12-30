@@ -1,0 +1,4 @@
+motion blur 0 mean horizontal contrast, road 1.511 rider 4.165
+motion blur 1 mean horizontal contrast, road 0.289 rider 4.108
+motion blur 2 mean horizontal contrast, road 0.258 rider 4.059
+Offline blur, HUD control, resize, pause/resume and reload OK

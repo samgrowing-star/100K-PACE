@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleName</key><string>100K PACE</string>
+<key>CFBundleDisplayName</key><string>100K PACE</string>
+<key>CFBundleExecutable</key><string>100K PACE</string>
+<key>CFBundleIdentifier</key><string>app.100k.pace</string>
+<key>CFBundleVersion</key><string>8</string>
+<key>CFBundleShortVersionString</key><string>2.5</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>CFBundleIconFile</key><string>100K-PACE.icns</string>
+<key>NSBluetoothAlwaysUsageDescription</key><string>连接标准蓝牙骑行台、智能单车、功率计、心率带和可选的骑行传感器，读取骑行数据，并在你选择自动调阻或固定阻力后发送相应控制指令。</string>
+<key>NSBluetoothPeripheralUsageDescription</key><string>连接蓝牙骑行台。</string>
+<key>LSMinimumSystemVersion</key><string>14.0</string>
+<key>NSHighResolutionCapable</key><true/>
+</dict></plist>

@@ -1,0 +1,31 @@
+
+> 100k-pace@2.5.0 test
+> node build.mjs && node test.mjs
+
+RCR-F S geometry OK
+36 metrics, steady FTP hour, lap/reset, accessory decoders, legacy CSV OK
+Same-route free comparison, 42-day load gate and demo exclusion OK
+FTP test, invalid gaps, incomplete and simulated records OK
+5 route profiles and 225 course variants, exact-target SP, 100% hit coverage OK
+FTMS/CPS decode including optional fields, rollover and malformed packet OK
+甜区间歇 16 90 min 142 W OK
+轻松恢复 19 90 min 98 W OK
+有氧耐力 17 90 min 131 W OK
+高踏频练习 37 90 min 127 W OK
+阈值突破 16 90 min 145 W OK
+渐进爬坡 26 90 min 135 W OK
+VO₂ Max 间歇 21 90 min 137 W OK
+节奏巡航 14 90 min 139 W OK
+越阈交替 32 90 min 140 W OK
+短冲刺训练 33 90 min 123 W OK
+负分段耐力 13 90 min 128 W OK
+起伏公路 29 90 min 135 W OK
+踏频金字塔 35 90 min 127 W OK
+长坡巡航 14 90 min 135 W OK
+耐力收尾 13 90 min 133 W OK
+105 min Lv4 full simulation, rows and save OK
+120 min Lv4 full simulation, rows and save OK
+mock BLE, power/ERG, pause/resume, rejection, stale data, disconnect, history/CSV OK
+UI sensor pairing, expiration, 36-field panel, slot selection, manual laps, steps, CSV rows OK
+FTP mock trainer 220W x 1200s = 209W estimate, stored FTP unchanged OK
+SIM, resistance, low-cadence release, free-route finish, ghost, report export, draft restart OK

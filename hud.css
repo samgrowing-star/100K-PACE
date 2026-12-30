@@ -1,0 +1,595 @@
+#hud {
+  --edge: clamp(14px, 1.7vw, 38px);
+  --width: clamp(228px, 21vw, 390px);
+  --gap: clamp(9px, 1.45vh, 20px);
+  --base: clamp(13px, 1.05vw, 20px);
+  --head: clamp(70px, 10vh, 116px);
+  --dy: clamp(23px, 3vh, 38px);
+  font-size: var(--base);
+  font-variant-numeric: tabular-nums;
+}
+#hud .block {
+  border-radius: 13px;
+  background: #091526ed;
+  border: 1px solid #dfecff30;
+  box-shadow: 0 4px 18px #0002;
+}
+#hud small,
+.cell small {
+  font-size: max(0.88em, 12px);
+  color: #b0c3d8;
+  display: block;
+  font-weight: 500;
+}
+.rideName,
+.cameras,
+.strip {
+  position: absolute;
+  top: var(--dy);
+  height: var(--head);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.rideName {
+  left: var(--edge);
+  width: var(--width);
+  align-items: start;
+  flex-direction: column;
+  gap: 3px;
+  padding: 0 1.15em;
+}
+#mode {
+  font-size: 0.82em;
+  font-weight: 600;
+  letter-spacing: 0.055em;
+}
+#mode:before {
+  content: '';
+  display: inline-block;
+  background: currentColor;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  margin-right: 6px;
+}
+.rideName b {
+  font-size: 1.3em;
+}
+.rideName #left {
+  font-size: 0.9em;
+  color: #c1d3e6;
+}
+.strip {
+  left: calc(var(--edge) + var(--width) + var(--gap));
+  right: calc(var(--edge) + var(--width) + var(--gap));
+  text-align: center;
+}
+.strip > div {
+  flex: 1;
+  min-width: 0;
+}
+.strip > div + div {
+  border-left: 1px solid #b3eaff26;
+}
+.strip small {
+  white-space: nowrap;
+}
+.strip svg {
+  width: 1.2em;
+  height: 1.2em;
+  vertical-align: -0.2em;
+  margin-right: 4px;
+  color: #72cdf6;
+}
+.strip b {
+  font: 700 min(3vw, 4.9vh)/1 var(--num);
+}
+.strip > div:last-child :is(b, svg) {
+  color: #ff758b;
+}
+.strip > div:nth-child(5) :is(b, svg) {
+  color: #6be4fb;
+}
+#hud .cameras {
+  right: var(--edge);
+  width: var(--width);
+  height: calc(0.72 * var(--head));
+  padding: 5px;
+  justify-content: space-around;
+}
+.cameras button:first-child {
+  padding: 0 0.55em;
+  height: 38px;
+}
+.cameras button svg {
+  width: 1.4em;
+  height: 1.4em;
+}
+.rail {
+  position: absolute;
+  top: calc(var(--dy) + var(--head) + var(--gap));
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  width: var(--width);
+}
+.leftRail {
+  left: var(--edge);
+}
+.rightRail {
+  right: var(--edge);
+  top: calc(var(--dy) + var(--head) * 0.72 + var(--gap));
+}
+.effort,
+.terrain,
+.trend {
+  padding: 0 1.1em;
+  overflow: hidden;
+}
+.band {
+  position: relative;
+  margin: 0 -1.1em;
+  background: #f65e24;
+  padding: 0 1.1em;
+  height: 5.6vh;
+  min-height: 35px;
+}
+.band i {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 4px;
+  background: #ffe7b4;
+}
+#remain {
+  font: 700 min(2.2vw, 3.3vh)/1 var(--num);
+}
+.wattsRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.8vh 0 1.3vh;
+  text-align: left;
+}
+.wattsRow > div + div {
+  text-align: right;
+}
+#watts {
+  font: 700 min(6.2vw, 10.3vh)/0.98 var(--num);
+  margin: 0;
+}
+#goal {
+  display: block;
+  font: 700 min(3.1vw, 5.2vh)/1 var(--num);
+  color: #ff945a;
+}
+#delta {
+  color: #b9cde0;
+  font-size: 0.9em;
+}
+.zones {
+  display: flex;
+  gap: 3px;
+  margin: 0.55vh 0 0.8vh;
+}
+.zones span {
+  flex: 1;
+  text-align: center;
+  color: #bacce2;
+  border-top: 4px solid var(--z);
+  font: 700 14px var(--num);
+  padding: 3px 0;
+  border-radius: 2px;
+}
+.zones span.zactive {
+  background: var(--z);
+  color: #0a1826;
+}
+.zones span:nth-child(1) {
+  --z: #aec4db;
+}
+.zones span:nth-child(2) {
+  --z: #4eafff;
+}
+.zones span:nth-child(3) {
+  --z: #40dfae;
+}
+.zones span:nth-child(4) {
+  --z: #ffdb5a;
+}
+.zones span:nth-child(5) {
+  --z: #ff9847;
+}
+.zones span:nth-child(6) {
+  --z: #ff5668;
+}
+.zones span:nth-child(7) {
+  --z: #d991f8;
+}
+.miniStats {
+  padding: 0 0 1.3vh;
+  color: #bed3df;
+}
+.miniStats b {
+  font: 700 min(2.2vw, 3.6vh) var(--num);
+  color: white;
+}
+#hud #hint {
+  font-size: 1em;
+  border: none;
+  padding: 0;
+  margin: 0;
+}
+.cues {
+  padding: 1.4vh 0;
+  border-top: 1px solid #324455;
+}
+.cues span {
+  font-size: 0.94em;
+}
+.trend,
+.terrain {
+  padding-block: 1.45vh;
+}
+.trend svg,
+.terrain svg {
+  width: 100%;
+  display: block;
+  margin: 0.8vh 0;
+  height: 8.1vh;
+}
+.legend,
+.routeLabel {
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+  font-size: 0.85em;
+  color: #bed0e2;
+}
+.legend span:before {
+  content: '';
+  width: 11px;
+  height: 3px;
+  display: inline-block;
+  margin-right: 5px;
+  vertical-align: middle;
+  background: #ff8c42;
+}
+.legend span:nth-child(2):before {
+  background: #56dcf7;
+}
+.legend span:nth-child(3):before {
+  background: #ff637c;
+}
+.terrain svg {
+  height: 13.8vh;
+  border-radius: 6px;
+  background: #182e3e;
+}
+#slope {
+  font: 700 min(2vw, 3.6vh) var(--num);
+  color: #69edbe;
+}
+.tabs {
+  padding: 0 6px;
+  border-bottom: 1px solid #33485b;
+}
+.tabs button {
+  height: 4.9vh;
+  min-height: 32px;
+  font-size: 0.96em;
+  flex: 1;
+  color: #acc0d5;
+  border-radius: 0;
+}
+.tabs button:last-child {
+  flex: 0.6;
+}
+.tabs button.current {
+  border-bottom: 3px solid #ff783d;
+  color: #fff;
+}
+.tiles,
+.recStats,
+.detailsGrid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1px;
+}
+.tiles {
+  padding: 0.8vh 0;
+}
+.cell {
+  display: block;
+  text-align: left;
+  padding: 0 1em;
+  min-width: 0;
+  line-height: 1.1;
+}
+.tiles .cell {
+  height: 8.3vh;
+  max-height: 106px;
+}
+.tiles .cell:nth-child(even) {
+  border-left: 1px solid #45566983;
+  border-radius: 0;
+}
+.cell b,
+.recStats b {
+  font: 700 min(2.15vw, 4.1vh)/1.15 var(--num);
+}
+.cell span,
+.recStats {
+  font-size: 0.8em;
+  color: #a5bbd1;
+}
+.scrollStats {
+  height: 26.8vh;
+  overflow: auto;
+  padding: 0 0.75em;
+  pointer-events: auto;
+}
+.stepRow {
+  display: grid;
+  grid-template-columns: 1.3fr 0.85fr 1fr;
+  height: 32px;
+  align-items: center;
+  text-align: right;
+  font-size: 0.88em;
+  color: #cedbe9;
+  border-bottom: 1px solid #28415a;
+}
+.stepRow span {
+  text-align: left;
+}
+.stepRow.active {
+  color: #ff9865;
+}
+#hud .bottom {
+  width: auto;
+  left: var(--edge);
+  right: var(--edge);
+  transform: none;
+  bottom: 2vh;
+  padding: 1.25vh 1.45em;
+}
+#progress {
+  color: #ffbd6d;
+  font-weight: 650;
+}
+#hud #timeline {
+  margin: 0 0 1.3vh;
+}
+#timeline .profile {
+  height: 6vh;
+}
+.controls button {
+  font-size: 1em;
+  height: clamp(34px, 4.7vh, 55px);
+  padding: 0 1.3em;
+}
+.controls .ico {
+  padding: 0;
+}
+#accessories {
+  border-top: 1px solid #345;
+  margin: 18px 0 10px;
+  padding-top: 9px;
+}
+#accessories button {
+  font-size: 14px;
+  height: 39px;
+  justify-content: flex-start;
+}
+#accessories button span {
+  max-width: 44%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-left: auto;
+  color: #86cbff;
+}
+#accessories button svg:last-child {
+  margin-left: 0;
+}
+aside article.wideData {
+  width: min(890px, 94vw);
+  padding: 20px 26px;
+}
+.wideData p {
+  margin: 5px 0 12px;
+}
+.detailsGrid {
+  grid-template-columns: repeat(6, 1fr);
+  gap: 5px;
+  margin: 13px 0;
+}
+.detailsGrid .cell,
+.recStats > div {
+  background: #0f1928;
+  border-radius: 7px;
+  padding: 9px 12px;
+}
+.detailsGrid .cell b,
+.recStats b {
+  font-size: 23px;
+  color: #fff;
+}
+.detailsGrid .cell small,
+.recStats small {
+  display: block;
+  font-size: 12px;
+  margin-bottom: 2px;
+}
+.slotSelect {
+  display: flex;
+  gap: 5px;
+}
+.slotSelect label {
+  flex: 1;
+  min-width: 0;
+  color: #86a7c4;
+  font-size: 13px;
+  gap: 3px;
+  border: none;
+  padding: 4px 0;
+}
+.slotSelect select {
+  color: white;
+  font: inherit;
+  padding: 5px;
+  border-radius: 5px;
+  min-width: 0;
+  width: 100%;
+  background: #24374e;
+}
+.slotSelect .focused select {
+  outline: 2px solid #ff7a42;
+}
+.summaryLaps {
+  max-height: 180px;
+  overflow: auto;
+}
+.recStats {
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin-top: 10px;
+  font-size: 13px;
+}
+@media (max-width: 1180px) {
+  .strip svg {
+    display: none;
+  }
+  .strip b {
+    font-size: min(3vw, 4.6vh);
+  }
+  .cell {
+    padding: 0 0.75em;
+  }
+  .controls button {
+    padding: 0 1em;
+  }
+}
+@media (max-width: 1020px) {
+  #hud {
+    --width: 201px;
+    --edge: 12px;
+    --gap: 9px;
+  }
+  .strip small {
+    font-size: 11px;
+  }
+  .strip b {
+    font-size: 2.7vw;
+  }
+  .controls button {
+    padding: 0 0.78em;
+  }
+  .cell b {
+    font-size: 21px;
+  }
+  .stepRow {
+    font-size: 11px;
+  }
+  .effort,
+  .terrain,
+  .trend {
+    padding-inline: 0.8em;
+  }
+  .band {
+    margin-inline: -0.8em;
+  }
+  .tabs button {
+    font-size: 12px;
+  }
+  .controls > div {
+    gap: 6px;
+  }
+}
+@media (max-height: 740px) {
+  #hud {
+    --dy: 23px;
+    --head: 65px;
+    --gap: 8px;
+    --base: 13px;
+  }
+  .rail {
+    gap: 8px;
+  }
+  #hud small {
+    margin-bottom: 2px;
+  }
+  .rideName {
+    gap: 0;
+  }
+  .wattsRow {
+    padding: 0.95vh 0;
+  }
+  .zones span {
+    font-size: 12px;
+    padding: 2px 0;
+  }
+  .miniStats {
+    padding-bottom: 0.7vh;
+  }
+  .cues {
+    padding-block: 1vh;
+  }
+  .trend,
+  .terrain {
+    padding-block: 1vh;
+  }
+  .tiles .cell {
+    height: 7.65vh;
+  }
+  .cell b {
+    font-size: 22px;
+  }
+  .terrain svg {
+    height: 12vh;
+  }
+  .trend svg {
+    height: 7.2vh;
+  }
+  .scrollStats {
+    height: 24.5vh;
+  }
+  #hud .bottom {
+    bottom: 1.25vh;
+  }
+  .detailsGrid .cell {
+    padding: 5px 9px;
+  }
+  .detailsGrid .cell b {
+    font-size: 18px;
+  }
+}
+@media (max-width: 1020px) {
+  #hud .strip small {
+    font-size: 10.5px;
+  }
+  .strip > div:first-child {
+    flex: 1.18;
+  }
+}
+@media (min-width: 1181px) and (max-width: 1299px) {
+  #hud .strip small {
+    font-size: 11px;
+  }
+}
+@media (min-aspect-ratio: 2/1) {
+  #hero {
+    background-position: right center;
+  }
+}
+@media (max-aspect-ratio: 4/3) {
+  #hero {
+    background-size: auto 100%;
+    background-position: calc(100% + 6vw) center;
+  }
+}
+@media (max-width: 1020px) and (min-height: 791px) {
+  #hero {
+    height: 34vw;
+  }
+}

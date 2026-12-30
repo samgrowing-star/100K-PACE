@@ -1,0 +1,24 @@
+{
+  "name": "100k-pace",
+  "version": "2.5.0",
+  "description": "100K PACE offline Mac cycling trainer",
+  "scripts": {
+    "test": "node build.mjs && node test.mjs",
+    "build": "bash build.sh"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "UNLICENSED",
+  "type": "module",
+  "dependencies": {
+    "@fontsource/barlow": "^6.0.1",
+    "@fontsource/barlow-condensed": "^6.0.1",
+    "@tabler/icons": "^3.63.0",
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.66.1",
+    "three": "^0.178.0"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.3"
+  }
+}
